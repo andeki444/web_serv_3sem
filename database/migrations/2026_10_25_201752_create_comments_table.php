@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('comments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('article_id')->constrained()->cascadeOnDelete();
+            // HW4 использует уже существующий user_id как ссылку на автора комментария.
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->text('content');
             // 1. Поле подтверждения модерации (по умолчанию false)

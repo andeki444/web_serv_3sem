@@ -38,18 +38,30 @@
             </div>
         @endif
 
-        {{-- 5. Отображение только комментариев, прошедших модерацию --}}
-        @php
-            $approvedComments = $article->comments->where('is_approved', true);
-        @endphp
-
-        @forelse($approvedComments as $comment)
+        {{-- HW4: одобренные комментарии видны всем, свои ожидающие — автору, все — модератору. --}}
+        @forelse($comments as $comment)
             <div style="background: #f9f9f9; border: 1px solid #e0e0e0; border-radius: 6px; padding: 15px; margin-bottom: 15px;">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-                    <strong>{{ $comment->user->name ?? 'Аноним' }}</strong>
+                    <strong>{{ $comment->author?->name ?? 'Аноним' }}</strong>
                     <span style="font-size: 12px; color: #888;">{{ $comment->created_at->format('d.m.Y H:i') }}</span>
                 </div>
                 <p style="margin: 0; color: #333; line-height: 1.5;">{{ $comment->content }}</p>
+                @unless($comment->is_approved)
+                    <p style="color: #856404; font-size: 13px; margin-bottom: 0;">Ожидает модерации</p>
+                @endunless
+                {{-- HW4: действия показываются только автору и модератору. --}}
+                @can('comments.update', $comment)
+                    <div style="display: flex; gap: 12px; align-items: center; margin-top: 12px;">
+                        <a href="{{ route('comments.edit', $comment) }}">Редактировать</a>
+                        @can('comments.delete', $comment)
+                            <form action="{{ route('comments.destroy', $comment) }}" method="POST" data-confirm-delete>
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" style="color: #a52834; background: transparent; border: 0; padding: 6px; cursor: pointer; font: inherit;">Удалить</button>
+                            </form>
+                        @endcan
+                    </div>
+                @endcan
             </div>
         @empty
             <p style="color: #777;">Пока нет опубликованных комментариев. Будьте первым!</p>
@@ -59,22 +71,33 @@
         <div style="margin-top: 30px; background: #fff; padding: 20px; border: 1px solid #ddd; border-radius: 6px;">
             <h4>Оставить комментарий</h4>
 
-            @auth
+            {{-- HW4: форма доступна читателю и модератору по шлюзу. --}}
+            @can('comments.create', $article)
                 <form action="{{ route('comments.store', $article->id) }}" method="POST">
                     @csrf
                     <div style="margin-bottom: 12px;">
-                        <textarea name="content" rows="4" required placeholder="Напишите ваш комментарий..." 
-                                  style="width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-family: sans-serif;">{{ old('content') }}</textarea>
+                        <label for="comment-content" style="display: block; margin-bottom: 6px;">Текст комментария</label>
+                        <textarea id="comment-content" name="content" rows="4" required minlength="2" maxlength="1000"
+                                  aria-invalid="{{ $errors->has('content') ? 'true' : 'false' }}"
+                                  @error('content') aria-describedby="comment-content-error" @enderror
+                                  style="width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #767676; border-radius: 4px; font: inherit;">{{ old('content') }}</textarea>
+                        @error('content')
+                            <p id="comment-content-error" role="alert" style="color: #a52834;">{{ $message }}</p>
+                        @enderror
                     </div>
                     <button type="submit" style="background-color: #007bff; color: white; border: none; padding: 10px 18px; border-radius: 4px; cursor: pointer; font-weight: bold;">
                         Отправить на модерацию
                     </button>
                 </form>
             @else
-                <p style="color: #666; margin: 0;">
-                    Чтобы оставить комментарий, пожалуйста, <a href="{{ route('login') }}" style="color: #007bff;">войдите</a> или <a href="{{ route('register') }}" style="color: #007bff;">зарегистрируйтесь</a>.
-                </p>
-            @endauth
+                @guest
+                    <p style="color: #666; margin: 0;">
+                        Чтобы оставить комментарий, пожалуйста, <a href="{{ route('login') }}" style="color: #007bff;">войдите</a> или <a href="{{ route('register') }}" style="color: #007bff;">зарегистрируйтесь</a>.
+                    </p>
+                @else
+                    <p style="color: #666; margin: 0;">Добавление комментариев доступно читателям.</p>
+                @endguest
+            @endcan
         </div>
     </section>
 @endsection

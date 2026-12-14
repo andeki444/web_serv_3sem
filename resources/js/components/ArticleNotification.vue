@@ -1,3 +1,4 @@
+<!-- ЛАБА 11: уведомление появляется после получения события NewArticleEvent. -->
 <template>
     <div v-if="article" class="article-notification" role="alert" aria-live="polite">
         <span>Добавлена новая статья: <a :href="`/articles/${article.id}`">{{ article.name }}</a></span>

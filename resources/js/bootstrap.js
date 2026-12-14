@@ -3,6 +3,7 @@ window.axios = axios;
 
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
+// ЛАБА 11: Laravel Echo подключается к публичному каналу через Pusher.
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
 

@@ -1,5 +1,6 @@
 <?php
 
+// ЛАБА 11: Pusher передаёт события Laravel посетителям с открытой страницей сайта.
 return [
     'default' => env('BROADCAST_CONNECTION', 'pusher'),
 

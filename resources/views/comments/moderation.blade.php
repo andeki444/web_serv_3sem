@@ -26,7 +26,8 @@
             @forelse($comments as $comment)
                 <tr>
                     <td>{{ $comment->id }}</td>
-                    <td><strong>{{ $comment->user->name ?? 'Аноним' }}</strong></td>
+                    {{-- HW4: выводим автора через связь Comment::author(). --}}
+                    <td><strong>{{ $comment->author?->name ?? 'Аноним' }}</strong></td>
                     <td>
                         <a href="{{ route('articles.show', $comment->article_id) }}" target="_blank" style="color: #007bff; text-decoration: none;">
                             {{ $comment->article->name ?? 'Статья удалена' }}
@@ -45,7 +46,8 @@
                         </form>
 
                         {{-- Отклонить --}}
-                        <form action="{{ route('comments.reject', $comment->id) }}" method="POST" style="display: inline-block;" onsubmit="return confirm('Отклонить и удалить этот комментарий?');">
+                        {{-- HW4: подтверждение удаления обрабатывает resources/js/app.js. --}}
+                        <form action="{{ route('comments.reject', $comment->id) }}" method="POST" style="display: inline-block;" data-confirm-delete data-confirm-message="Отклонить и удалить этот комментарий?">
                             @csrf
                             @method('DELETE')
                             <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">

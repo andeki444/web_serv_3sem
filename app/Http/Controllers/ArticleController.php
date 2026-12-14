@@ -15,6 +15,9 @@ class ArticleController extends Controller
     // 1. Список статей с пагинацией по 5 штук
     public function index()
     {
+        // HW4: просмотр списка статей проходит через шлюз.
+        Gate::authorize('viewAny', Article::class);
+
         $articles = Article::latest('id')->paginate(5);
         return view('articles.index', ['articles' => $articles]);
     }
@@ -43,6 +46,7 @@ class ArticleController extends Controller
 
         // 1. Создаем и сохраняем статью в БД
         $article = Article::create($validated);
+        // ЛАБА 11: ставим отправку уведомления о новой статье в очередь вещания.
         NewArticleEvent::dispatch($article);
 
         // 2. Отправляем задачу рассылки в очередь фоновых заданий
@@ -55,7 +59,23 @@ class ArticleController extends Controller
     // 4. Просмотр одной полной статьи
     public function show(Article $article)
     {
-        return view('articles.show', ['article' => $article]);
+        // HW4: проверяем доступ к статье и выбираем видимые пользователю комментарии.
+        Gate::authorize('view', $article);
+
+        $comments = $article->comments()->with('author')
+            ->when(!Gate::allows('comments.moderate'), function ($query) {
+                $query->where(function ($query) {
+                    $query->where('is_approved', true);
+
+                    if (auth()->check()) {
+                        $query->orWhere('user_id', auth()->id());
+                    }
+                });
+            })
+            ->oldest()
+            ->get();
+
+        return view('articles.show', ['article' => $article, 'comments' => $comments]);
     }
 
     // 5. Страница с формой редактирования

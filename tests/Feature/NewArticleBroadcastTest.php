@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
+// ЛАБА 11: проверяем событие и содержимое публичного уведомления.
 class NewArticleBroadcastTest extends TestCase
 {
     use RefreshDatabase;

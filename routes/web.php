@@ -45,8 +45,11 @@ Route::middleware('auth:sanctum')->group(function () {
     // Выход из системы
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Добавление комментария пользователем
+    // HW4: добавление, редактирование и удаление комментариев с проверкой шлюзов в контроллере.
     Route::post('/articles/{article}/comments', [CommentController::class, 'store'])->name('comments.store');
+    Route::get('/comments/{comment}/edit', [CommentController::class, 'edit'])->name('comments.edit');
+    Route::put('/comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 
     // Панель модерации комментариев (только для модератора)
     Route::get('/moderation/comments', [CommentController::class, 'index'])->name('comments.moderation');
